@@ -1,127 +1,503 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GradFolio · 내 활동 포트폴리오</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GradFolio · 김슬민</title>
+<style>
+  :root {
+    --bg: #0f0f11;
+    --card: #17171a;
+    --line: #26262c;
+    --ink: #f3f3f0;
+    --mute: #8a8a93;
+    --dim: #4a4a52;
+    --lime: #d4ff3a;
+    --red: #ff6363;
+    --amber: #ffc24b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+    -webkit-font-smoothing: antialiased; line-height: 1.5;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* nav */
+  nav { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+  .logo { font-weight: 800; letter-spacing: -.03em; font-size: 18px; }
+  .logo b { color: var(--lime); }
+  .tabs { display: flex; gap: 4px; background: var(--card); padding: 4px; border-radius: 999px; }
+  .tabs button {
+    border: 0; background: none; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+    color: var(--mute); font-weight: 600; font-size: 14px;
+  }
+  .tabs button.on { background: var(--ink); color: var(--bg); }
+
+  .view { display: none; animation: in .35s ease; }
+  .view.on { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .eyebrow { color: var(--mute); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+  h2 { font-size: 15px; font-weight: 700; color: var(--mute); margin: 56px 0 16px; }
+
+  /* ---------- VIEW 1 ---------- */
+  .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 40px 0 36px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .name { font-size: clamp(56px, 10vw, 96px); font-weight: 800; letter-spacing: -.05em; line-height: 1; margin-top: 12px; }
+  .dept { font-size: 22px; font-weight: 600; margin-top: 12px; }
+  .dept span { color: var(--mute); font-weight: 500; font-size: 15px; margin-right: 8px; }
+  .hero-score { text-align: right; }
+  .hero-score .n { font-size: 64px; font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+  .hero-score .n em { font-style: normal; color: var(--lime); }
+  .hero-score .n small { font-size: 22px; color: var(--dim); }
+  .mini { width: 220px; height: 6px; background: var(--line); border-radius: 9px; margin: 14px 0 0 auto; overflow: hidden; display: flex; }
+  .mini i { display: block; height: 100%; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+  .stats div { padding: 20px 0; }
+  .stats div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .stats b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+  .stats span { color: var(--mute); font-size: 13px; }
+
+  .list { border-top: 1px solid var(--line); }
+  .row {
+    display: grid; grid-template-columns: 74px 1fr auto 76px; gap: 16px; align-items: center;
+    padding: 18px 4px; border-bottom: 1px solid var(--line); position: relative;
+  }
+  .row:hover { background: #141417; }
+  .date { color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .title { font-weight: 650; font-size: 16px; letter-spacing: -.01em; }
+  .sub { color: var(--mute); font-size: 13px; margin-top: 2px; }
+  .sub .warn { color: var(--amber); }
+  .sub .bad { color: var(--red); }
+  .tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+  .tag::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--c); }
+  .pts { text-align: right; font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+  .pts.ok { color: var(--lime); }
+  .pts.wait { color: var(--ink); opacity: .55; }
+  .pts.x { color: var(--dim); text-decoration: line-through; }
+  .pts.none { color: var(--dim); }
+  .del { position: absolute; right: -28px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--dim); cursor: pointer; font-size: 18px; }
+  .del:hover { color: var(--red); }
+
+  .add-toggle { margin-top: 16px; width: 100%; padding: 16px; border: 1px dashed var(--dim); border-radius: 14px; background: none; color: var(--mute); cursor: pointer; font-weight: 600; }
+  .add-toggle:hover { border-color: var(--lime); color: var(--lime); }
+  .add { display: none; margin-top: 16px; background: var(--card); border-radius: 16px; padding: 20px; gap: 12px; grid-template-columns: 1.4fr 1fr 1fr 1fr auto; align-items: end; }
+  .add.on { display: grid; }
+  .add label { display: grid; gap: 6px; font-size: 12px; color: var(--mute); font-weight: 600; }
+  .add input, .add select { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+  .add input:focus, .add select:focus { outline: 1px solid var(--lime); }
+  .btn { border: 0; background: var(--lime); color: #111; font-weight: 800; border-radius: 12px; padding: 11px 18px; cursor: pointer; white-space: nowrap; }
+
+  .next {
+    margin-top: 48px; width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: var(--lime); color: #111; border: 0; border-radius: 20px; padding: 26px 30px; cursor: pointer;
+    font-size: 20px; font-weight: 800; letter-spacing: -.02em; transition: transform .15s;
+  }
+  .next:hover { transform: translateY(-2px); }
+  .next span { font-size: 14px; font-weight: 600; opacity: .65; }
+
+  /* ---------- VIEW 2 ---------- */
+  .score-head { padding: 40px 0 28px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .big { font-size: clamp(88px, 16vw, 150px); font-weight: 800; letter-spacing: -.06em; line-height: .9; }
+  .big em { font-style: normal; color: var(--lime); }
+  .big small { font-size: .3em; color: var(--dim); letter-spacing: -.02em; }
+  .seg { display: flex; gap: 4px; background: var(--card); padding: 4px; border-radius: 12px; }
+  .seg button { border: 0; background: none; color: var(--mute); padding: 8px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .seg button.on { background: var(--line); color: var(--ink); }
+
+  .cells { display: grid; gap: 5px; }
+  .cell { aspect-ratio: 1; border-radius: 5px; background: var(--line); transition: background .3s, box-shadow .3s; }
+  .cell.c { background: var(--lime); }
+  .cell.p { background: transparent; box-shadow: inset 0 0 0 2px var(--lime); }
+  .cell.s { background: repeating-linear-gradient(135deg, rgba(212,255,58,.55) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px rgba(212,255,58,.5); }
+  .key { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 14px; color: var(--mute); font-size: 13px; }
+  .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .verdict { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .v { background: var(--card); border-radius: 16px; padding: 20px 22px; display: flex; justify-content: space-between; align-items: center; }
+  .v .l { color: var(--mute); font-size: 13px; }
+  .v .r { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .v.ok .r { color: var(--lime); }
+  .v.no .r { color: var(--red); }
+
+  .cat { display: grid; grid-template-columns: 130px 1fr 70px; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .cat:first-child { border-top: 1px solid var(--line); }
+  .cat .nm { font-weight: 700; font-size: 15px; }
+  .cat .nm small { display: block; color: var(--mute); font-weight: 500; font-size: 12px; }
+  .cat .bar { display: flex; gap: 3px; flex-wrap: wrap; }
+  .cat .bar .cell { width: 18px; aspect-ratio: auto; height: 18px; border-radius: 4px; }
+  .cat .bar .cell.x { background: transparent; box-shadow: inset 0 0 0 1px var(--red); opacity: .7; }
+  .cat .bar .open { color: var(--dim); font-size: 12px; align-self: center; margin-left: 6px; }
+  .cat .num { text-align: right; font-weight: 800; font-size: 18px; }
+  .cat .num small { color: var(--dim); font-weight: 600; font-size: 13px; }
+  .cat .why { grid-column: 2 / 4; color: var(--amber); font-size: 12px; margin-top: -8px; }
+
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .opt {
+    text-align: left; background: var(--card); border: 1.5px solid transparent; border-radius: 16px; padding: 18px;
+    cursor: pointer; display: grid; gap: 4px; transition: border-color .15s;
+  }
+  .opt:hover { border-color: var(--dim); }
+  .opt.on { border-color: var(--lime); }
+  .opt .t { font-weight: 700; font-size: 15px; }
+  .opt .d { font-size: 28px; font-weight: 800; letter-spacing: -.03em; color: var(--lime); }
+  .opt .d.zero { color: var(--dim); }
+  .opt .w { font-size: 12px; color: var(--mute); }
+  .hint { color: var(--mute); font-size: 13px; margin: -6px 0 16px; }
+
+  .foot { margin-top: 64px; color: var(--dim); font-size: 12px; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 16px 60px; }
+    .hero-score { text-align: left; }
+    .mini { margin-left: 0; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stats div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .row { grid-template-columns: 1fr auto; gap: 6px 12px; }
+    .row .date { grid-column: 1 / 3; }
+    .row .tag { display: none; }
+    .del { right: 0; top: 14px; transform: none; }
+    .add { grid-template-columns: 1fr 1fr; }
+    .add label:first-child { grid-column: 1 / 3; }
+    .verdict, .opts { grid-template-columns: 1fr; }
+    .cat { grid-template-columns: 1fr 56px; }
+    .cat .bar { grid-column: 1 / 3; grid-row: 2; }
+    .cat .why { grid-column: 1 / 3; margin-top: 0; }
+  }
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-in">
-      <a class="brand" href="index.html">
-        <span class="brand-mark"></span>
-        <span>GradFolio<small>예술공학부 SW졸업인증 포트폴리오</small></span>
-      </a>
-      <nav class="steps">
-        <a href="index.html" class="active"><span class="n">1</span><span class="lbl">내 활동</span></a>
-        <a href="score.html"><span class="n">2</span><span class="lbl">점수 분석</span></a>
-      </nav>
+<div class="wrap">
+  <nav>
+    <div class="logo">Grad<b>Folio</b></div>
+    <div class="tabs">
+      <button data-go="v1" class="on">01 활동</button>
+      <button data-go="v2">02 점수</button>
     </div>
-  </header>
+  </nav>
 
-  <main class="wrap">
-    <!-- 프로필 + 요약 -->
-    <section class="hero">
-      <div class="card profile" id="profile"></div>
-      <div class="card">
-        <h2>졸업인증 한눈에 보기</h2>
-        <p class="desc">승인된 점수와 검토·진행 중인 점수를 함께 표시해요</p>
-        <div class="quick">
-          <div class="ring-box" id="miniRing"></div>
-          <div class="stat-list" id="quickStats"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 점수 구성 -->
-    <section class="card section">
-      <div class="row-between">
-        <div>
-          <h2>지금까지 쌓은 점수 구성</h2>
-          <p class="desc">목표 점수를 100%로 놓고, 어떤 활동이 얼마만큼 채웠는지</p>
-        </div>
-      </div>
-      <div class="stackbar" id="stackbar"></div>
-      <div class="stack-scale"><span>0</span><span id="stackTarget"></span></div>
-      <div class="legend" id="stackLegend"></div>
-    </section>
-
-    <!-- 활동 타임라인 -->
-    <section class="card section">
-      <div class="row-between">
-        <div>
-          <h2>졸업인증 관련 활동</h2>
-          <p class="desc">한 번 등록한 활동은 포트폴리오와 졸업인증 점수에 함께 반영돼요</p>
-        </div>
-        <div class="filters" id="filters"></div>
-      </div>
-      <div id="timeline"></div>
-    </section>
-
-    <section class="cta">
+  <!-- ================= VIEW 1 : 활동 ================= -->
+  <section class="view on" id="v1">
+    <div class="hero">
       <div>
-        <b>몇 점 남았는지, 무엇으로 채울지 확인하기</b>
-        <p>항목별 상한·1회 한정 규칙까지 계산한 점수 분석으로 이동해요</p>
+        <div class="eyebrow">SW졸업인증 포트폴리오</div>
+        <div class="name" id="name"></div>
+        <div class="dept" id="dept"></div>
       </div>
-      <a class="btn light" href="score.html">점수 분석 보기 →</a>
-    </section>
+      <div class="hero-score">
+        <div class="eyebrow">확정 점수</div>
+        <div class="n" id="heroN"></div>
+        <div class="mini" id="heroBar"></div>
+      </div>
+    </div>
 
-    <p class="foot">기준: 중앙대학교 예술공학부 「SW졸업인증제 운영에 관한 내규」 [별표1] (2025.12.26 제정) · 표시된 활동은 예시 데이터입니다</p>
-  </main>
+    <div class="stats" id="stats"></div>
 
-  <button class="btn fab" id="openAdd">＋ 활동 등록</button>
+    <h2>졸업인증 관련 활동</h2>
+    <div class="list" id="list"></div>
 
-  <!-- 활동 등록 모달 -->
-  <div class="modal-bg" id="modalBg">
-    <form class="modal" id="addForm">
-      <h3>활동 등록</h3>
-      <p class="desc">점수표 기준을 고르면 인정 점수가 자동으로 계산돼요 (이 브라우저에 저장)</p>
-      <div class="field">
-        <label for="fTitle">활동명</label>
-        <input id="fTitle" required placeholder="예) 2027 문화데이터 공모전 우수상">
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="fDate">날짜</label>
-          <input id="fDate" type="date" required>
-        </div>
-        <div class="field">
-          <label for="fStatus">상태</label>
-          <select id="fStatus">
-            <option value="approved">승인</option>
-            <option value="pending">검토중 (증빙 제출)</option>
-            <option value="inprogress">진행중</option>
-            <option value="planned">예정</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label for="fCat">졸업인증 항목</label>
-        <select id="fCat"></select>
-      </div>
-      <div class="field" id="fOptWrap">
-        <label for="fOpt">세부 기준</label>
-        <select id="fOpt"></select>
-      </div>
-      <label class="check" id="fCreditWrap"><input type="checkbox" id="fCredit"> 학점인정 현장실습 (여러 건 인정)</label>
-      <div class="field">
-        <label for="fDetail">메모 / 증빙</label>
-        <input id="fDetail" placeholder="예) 상장 PDF 첨부, 팀 3인">
-      </div>
-      <label class="check"><input type="checkbox" id="fPortfolio" checked> 포트폴리오에도 표시</label>
-      <div class="preview" id="fPreview"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn ghost" id="closeAdd">취소</button>
-        <button type="submit" class="btn">등록</button>
-      </div>
+    <button class="add-toggle" id="addToggle">＋ 활동 추가</button>
+    <form class="add" id="addForm">
+      <label>활동명<input id="fTitle" required placeholder="예) 교내 해커톤 우수상"></label>
+      <label>항목<select id="fCat"></select></label>
+      <label>기준<select id="fOpt"></select></label>
+      <label>상태
+        <select id="fStatus">
+          <option value="approved">승인</option>
+          <option value="pending">검토중</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">추가</button>
     </form>
-  </div>
 
-  <script src="js/rules.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/index.js"></script>
+    <button class="next" data-go="v2">몇 점 남았는지 보기 <span>점수 계산 →</span></button>
+  </section>
+
+  <!-- ================= VIEW 2 : 점수 ================= -->
+  <section class="view" id="v2">
+    <div class="score-head">
+      <div>
+        <div class="eyebrow" id="who"></div>
+        <div class="big" id="big"></div>
+      </div>
+      <div class="seg" id="track"></div>
+    </div>
+
+    <div class="cells" id="cells"></div>
+    <div class="key">
+      <span><i style="background:var(--lime)"></i>확정</span>
+      <span><i style="box-shadow:inset 0 0 0 2px var(--lime)"></i>검토중</span>
+      <span><i style="background:repeating-linear-gradient(135deg,rgba(212,255,58,.6) 0 2px,transparent 2px 4px)"></i>추가해 본 활동</span>
+      <span><i style="background:var(--line)"></i>남은 점수</span>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <h2>항목별 점수</h2>
+    <div id="cats"></div>
+
+    <h2 id="optTitle">이걸 하면 몇 점?</h2>
+    <p class="hint">눌러서 추가해 보면 위 칸이 바로 채워져요. 상한·1회 한정 규칙이 적용된 실제 증가 점수예요.</p>
+    <div class="opts" id="opts"></div>
+
+    <p class="foot">기준: 중앙대학교 예술공학부 「SW졸업인증제 운영에 관한 내규」 [별표1] (2025.12.26 제정). 최종 판정은 졸업사정위원회.</p>
+  </section>
+</div>
+
+<script>
+/* ============ 학생 정보 ============ */
+const STUDENT = { name: '김슬민', dept: '예술공학부' };
+
+/* ============ 졸업인증 기준 ============ */
+const TRACKS = [
+  { id: 'm26', label: '2026 이후 입학', target: 30 },
+  { id: 'm25', label: '2025 이전 입학', target: 20 },
+  { id: 'dbl', label: '복수전공', target: 15 },
+];
+
+/* ============ [별표1] 점수표 ============
+   once: 1회 한정(최고점만) · cap: 항목 상한 */
+const CATS = [
+  { id: 'exhibit',  name: '졸업전시',   c: '#ff8a3d', once: true, req: true,
+    opts: [['Pass', 15], ['Fail', 5]] },
+  { id: 'topcit',   name: 'TOPCIT',     c: '#6e8bff', once: true,
+    opts: [['850점 이상', 20], ['650~849점', 15], ['400~649점', 10], ['300~399점', 5]] },
+  { id: 'intern',   name: '인턴십',     c: '#3ddc97', once: true,
+    opts: [['16주 이상', 16], ['8~16주', 8], ['4~8주', 4]] },
+  { id: 'startup',  name: '창업',       c: '#ffd23f',
+    opts: [['법인', 25], ['개인', 15], ['예비창업 투자유치', 15]] },
+  { id: 'lab',      name: '연구실인턴', c: '#b38bff', cap: 15,
+    opts: [['16주 이상', 10], ['8~16주', 5]] },
+  { id: 'paper',    name: '논문',       c: '#ff7ad9',
+    opts: [['SCIE/BK 주저자', 25], ['KCI 주저자', 10], ['국제학술대회 주저자', 6], ['SCIE/BK 공저자', 5], ['국내학술대회 주저자', 3]] },
+  { id: 'oss',      name: '오픈소스',   c: '#4fd6e8', once: true, opts: [['공개 기여', 5]] },
+  { id: 'contest',  name: '경진대회',   c: '#ff6b6b', cap: 25,
+    opts: [['대외 주최 (상)', 10], ['대외 주최', 5], ['졸업전 수상 (상)', 10], ['졸업전 수상', 5], ['교내 주최', 5]] },
+  { id: 'exchange', name: '교환학생',   c: '#5ab0ff', once: true, opts: [['16주 이상', 5], ['8주 이상', 3]] },
+  { id: 'job',      name: '재학중 취업', c: '#a3e635', once: true, opts: [['SW·AI 취업', 10]] },
+  { id: 'vol',      name: 'SW봉사',     c: '#34d399', cap: 10,
+    opts: [5, 4, 3, 2, 1].map(p => [`프로그램 ${p}점`, p]) },
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+
+/* ============ 내 활동 (예시) ============
+   status: approved 승인 · pending 검토중 · rejected 반려 · planned 예정 */
+const BASE = [
+  { id: 'a1', date: '2025-06-14', title: '제13회 TOPCIT 정기평가', sub: '342점', cat: 'topcit', opt: '300~399점', pts: 5, status: 'approved' },
+  { id: 'a2', date: '2026-05-23', title: '제15회 TOPCIT 정기평가', sub: '455점', cat: 'topcit', opt: '400~649점', pts: 10, status: 'approved' },
+  { id: 'a3', date: '2025-08-05', title: 'AI/SW교육원 여름 코딩캠프 보조강사', cat: 'vol', opt: '프로그램 4점', pts: 4, status: 'approved' },
+  { id: 'a4', date: '2026-01-12', title: '초등 SW교육 겨울캠프 멘토', cat: 'vol', opt: '프로그램 4점', pts: 4, status: 'approved' },
+  { id: 'a5', date: '2026-07-20', title: '찾아가는 AI교육 봉사', cat: 'vol', opt: '프로그램 3점', pts: 3, status: 'approved' },
+  { id: 'a6', date: '2026-06-30', title: 'p5.js 오픈소스 문서 기여', sub: '오픈소스활용 교과', cat: 'oss', opt: '공개 기여', pts: 5, status: 'pending' },
+  { id: 'a7', date: '2026-09-01', title: 'PRE 학부연구생', sub: '13주차 진행중', cat: 'lab', opt: '8~16주', pts: 5, status: 'pending' },
+  { id: 'a8', date: '2026-09-27', title: '교내 SW·AI 해커톤 장려상', cat: 'contest', opt: '교내 주최', pts: 5, status: 'rejected', reason: '상장 사본 미첨부' },
+  { id: 'a9', date: '2027-11-20', title: '예술공학 졸업작품 전시회', sub: '참여 예정', cat: 'exhibit', opt: 'Pass', pts: 0, status: 'planned' },
+];
+
+/* ============ 추가해 보기 ============ */
+const WHATIF = [
+  { id: 'w1', title: '졸업전시 Pass', add: { cat: 'exhibit', pts: 15 } },
+  { id: 'w2', title: '연구실인턴 16주 완료', up: { id: 'a7', pts: 10 } },
+  { id: 'w3', title: '해커톤 재제출 승인', up: { id: 'a8' } },
+  { id: 'w4', title: 'TOPCIT 650점 이상', add: { cat: 'topcit', pts: 15 } },
+  { id: 'w5', title: '산업체 인턴십 4주', add: { cat: 'intern', pts: 4 } },
+  { id: 'w6', title: 'SW봉사 1건 더', add: { cat: 'vol', pts: 3 } },
+];
+
+/* ============ 상태 저장 ============ */
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+let userActs = store.get('gf2_acts', []);
+let trackId = store.get('gf2_track', 'm26');
+let picked = new Set();
+
+const acts = () => [...BASE, ...userActs];
+const track = () => TRACKS.find(t => t.id === trackId) || TRACKS[0];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const $ = id => document.getElementById(id);
+
+/* ============ 계산 엔진 ============ */
+function score(list, statuses) {
+  const ok = new Set(statuses);
+  const by = {}, info = {};
+  let total = 0;
+  for (const c of CATS) {
+    let items = list.filter(a => a.cat === c.id && ok.has(a.status) && a.pts > 0)
+                    .sort((x, y) => x.date.localeCompare(y.date));
+    let dup = 0;
+    if (c.once && items.length > 1) {
+      const best = items.reduce((m, a) => a.pts > m.pts ? a : m);
+      items.filter(a => a !== best).forEach(a => { dup += a.pts; info[a.id] = { got: 0, why: '1회 한정 · 최고점만 인정' }; });
+      items = [best];
+    }
+    let room = c.cap ?? Infinity, got = 0, over = 0;
+    items.forEach(a => {
+      const p = Math.min(a.pts, room);
+      room -= p; got += p; over += a.pts - p;
+      info[a.id] = { got: p, why: p < a.pts ? `상한 ${c.cap}점 · ${a.pts - p}점 제외` : '' };
+    });
+    by[c.id] = { got, dup, over };
+    total += got;
+  }
+  const exhibit = list.some(a => a.cat === 'exhibit' && ok.has(a.status) && a.pts > 0);
+  return { total, by, info, exhibit };
+}
+
+function withWhatif(ids) {
+  const out = acts().map(a => ({ ...a }));
+  WHATIF.filter(w => ids.includes(w.id)).forEach(w => {
+    if (w.up) {
+      const t = out.find(a => a.id === w.up.id);
+      if (t) { t.status = 'sim'; if (w.up.pts) t.pts = w.up.pts; }
+    } else out.push({ id: w.id, date: '2099-12-31', status: 'sim', ...w.add });
+  });
+  return out;
+}
+
+const OK = ['approved'], EXP = ['approved', 'pending'], SIM = ['approved', 'pending', 'sim'];
+
+/* ============ VIEW 1 ============ */
+function renderV1() {
+  const list = acts();
+  const C = score(list, OK), E = score(list, EXP), T = track().target;
+
+  $('name').textContent = STUDENT.name;
+  $('dept').innerHTML = `<span>학과</span>${esc(STUDENT.dept)}`;
+  $('heroN').innerHTML = `<em>${C.total}</em><small> / ${T}</small>`;
+  const pct = v => Math.min(100, v / T * 100);
+  $('heroBar').innerHTML = `<i style="width:${pct(C.total)}%;background:var(--lime)"></i>
+                            <i style="width:${pct(E.total) - pct(C.total)}%;background:rgba(212,255,58,.35)"></i>`;
+
+  const pendN = list.filter(a => a.status === 'pending').length;
+  $('stats').innerHTML = `
+    <div><b>${list.length}</b><span>등록한 활동</span></div>
+    <div><b>+${E.total - C.total}</b><span>검토중 ${pendN}건</span></div>
+    <div><b>${Math.max(0, T - C.total)}</b><span>남은 점수</span></div>
+    <div><b style="color:${C.exhibit ? 'var(--lime)' : 'var(--red)'}">${C.exhibit ? '완료' : '미참여'}</b><span>필수 · 졸업전시</span></div>`;
+
+  const sorted = [...list].sort((x, y) => y.date.localeCompare(x.date));
+  $('list').innerHTML = sorted.map(a => {
+    const c = CAT[a.cat], inf = E.info[a.id];
+    let pts, cls, note = '';
+    if (a.status === 'planned') { pts = '예정'; cls = 'none'; }
+    else if (a.status === 'rejected') { pts = a.pts; cls = 'x'; note = `<span class="bad">반려 · ${esc(a.reason || '')}</span>`; }
+    else {
+      const g = inf ? inf.got : 0;
+      pts = '+' + g;
+      cls = a.status === 'pending' ? 'wait' : (g ? 'ok' : 'none');
+      if (inf && inf.why) note = `<span class="warn">${inf.why}</span>`;
+      else if (a.status === 'pending') note = '검토중';
+    }
+    const subs = [a.sub, a.opt, note].filter(Boolean).map(s => s.startsWith('<') ? s : esc(s)).join(' · ');
+    return `<div class="row">
+      <span class="date">${a.date.slice(0, 7).replace('-', '.')}</span>
+      <div><div class="title">${esc(a.title)}</div><div class="sub">${subs}</div></div>
+      <span class="tag" style="--c:${c.c}">${c.name}</span>
+      <span class="pts ${cls}">${pts}</span>
+      ${a.id.startsWith('u') ? `<button class="del" data-del="${a.id}" title="삭제">×</button>` : ''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    userActs = userActs.filter(a => a.id !== b.dataset.del);
+    store.set('gf2_acts', userActs); renderAll();
+  });
+}
+
+/* 활동 추가 폼 */
+$('fCat').innerHTML = CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+const fillOpt = () => { $('fOpt').innerHTML = CAT[$('fCat').value].opts.map(([l, p], i) => `<option value="${i}">${l} · ${p}점</option>`).join(''); };
+$('fCat').onchange = fillOpt; fillOpt();
+$('addToggle').onclick = () => { $('addForm').classList.toggle('on'); $('fTitle').focus(); };
+$('addForm').onsubmit = e => {
+  e.preventDefault();
+  const c = CAT[$('fCat').value], [opt, pts] = c.opts[$('fOpt').value];
+  userActs.push({ id: 'u' + Date.now(), date: new Date().toISOString().slice(0, 10),
+    title: $('fTitle').value.trim(), cat: c.id, opt, pts, status: $('fStatus').value });
+  store.set('gf2_acts', userActs);
+  $('addForm').reset(); fillOpt(); $('addForm').classList.remove('on');
+  renderAll();
+};
+
+/* ============ VIEW 2 ============ */
+function renderV2() {
+  const list = acts();
+  const C = score(list, OK), E = score(list, EXP), S = score(withWhatif([...picked]), SIM);
+  const T = track().target;
+
+  $('who').textContent = `${STUDENT.name} · ${STUDENT.dept} · 목표 ${T}점`;
+  $('big').innerHTML = `<em>${S.total}</em><small> / ${T}점</small>`;
+  $('track').innerHTML = TRACKS.map(t => `<button class="${t.id === trackId ? 'on' : ''}" data-t="${t.id}">${t.label} ${t.target}</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { trackId = b.dataset.t; store.set('gf2_track', trackId); renderAll(); });
+
+  // 목표 칸
+  const n = T;
+  const cols = Math.min(n, 30);
+  $('cells').style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  $('cells').innerHTML = Array.from({ length: n }, (_, i) =>
+    `<div class="cell ${i < C.total ? 'c' : i < E.total ? 'p' : i < S.total ? 's' : ''}"></div>`).join('');
+
+  // 판정
+  const left = Math.max(0, T - S.total);
+  $('verdict').innerHTML = `
+    <div class="v ${left ? 'no' : 'ok'}"><span class="l">점수 ${T}점</span><span class="r">${left ? `${left}점 부족` : S.total > T ? `충족 · +${S.total - T} 여유` : '충족'}</span></div>
+    <div class="v ${S.exhibit ? 'ok' : 'no'}"><span class="l">필수 · 졸업전시 참여</span><span class="r">${S.exhibit ? '충족' : '미참여'}</span></div>`;
+
+  // 항목별: 점수가 있거나 규칙에 걸린 항목만
+  const shown = CATS.filter(c => S.by[c.id].got || S.by[c.id].dup || S.by[c.id].over || list.some(a => a.cat === c.id));
+  $('cats').innerHTML = shown.map(c => {
+    const b = S.by[c.id], cG = C.by[c.id].got, eG = E.by[c.id].got;
+    const max = c.cap ?? (c.once ? Math.max(...c.opts.map(o => o[1])) : null);
+    const slots = max ?? Math.max(b.got, 5);
+    let cells = '';
+    for (let i = 0; i < slots; i++)
+      cells += `<span class="cell ${i < cG ? 'c' : i < eG ? 'p' : i < b.got ? 's' : ''}"></span>`;
+    for (let i = 0; i < b.dup + b.over; i++) cells += `<span class="cell x" title="규칙상 제외"></span>`;
+    if (!max) cells += `<span class="open">상한 없음</span>`;
+    const why = [b.dup ? `1회 한정으로 ${b.dup}점 제외` : '', b.over ? `상한 초과로 ${b.over}점 제외` : ''].filter(Boolean).join(' · ');
+    return `<div class="cat">
+      <div class="nm">${c.name}${c.req ? ' <span style="color:var(--red);font-size:11px">필수</span>' : ''}<small>${c.cap ? `최대 ${c.cap}점` : c.once ? '1회 한정' : '여러 건 인정'}</small></div>
+      <div class="bar">${cells}</div>
+      <div class="num">${b.got}${max ? `<small> / ${max}</small>` : ''}</div>
+      ${why ? `<div class="why">빨간 테두리 = ${why}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // 추가해 보기
+  const baseLeft = Math.max(0, T - E.total);
+  $('optTitle').textContent = baseLeft ? `남은 ${baseLeft}점, 이걸 하면?` : '이걸 하면?';
+  $('opts').innerHTML = WHATIF.map(w => {
+    const d = score(withWhatif([w.id]), SIM).total - E.total;
+    const cat = CAT[w.add ? w.add.cat : BASE.find(a => a.id === w.up.id).cat];
+    const raw = w.add ? w.add.pts : null;
+    const why = d === 0 ? (cat.cap ? `상한 ${cat.cap}점이라 효과 없음` : '기존 점수가 더 높음')
+              : raw && d < raw ? `${raw}점 중 ${d}점만 오름 (1회 한정)` : cat.name;
+    return `<button class="opt ${picked.has(w.id) ? 'on' : ''}" data-w="${w.id}">
+      <span class="t">${w.title}</span>
+      <span class="d ${d ? '' : 'zero'}">+${d}</span>
+      <span class="w">${why}</span>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+    picked.has(b.dataset.w) ? picked.delete(b.dataset.w) : picked.add(b.dataset.w);
+    renderV2();
+  });
+}
+
+/* ============ 화면 전환 ============ */
+function go(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+function renderAll() { renderV1(); renderV2(); }
+renderAll();
+</script>
 </body>
 </html>
